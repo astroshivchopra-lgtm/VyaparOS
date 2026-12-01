@@ -1,0 +1,11 @@
+services:
+  vyaparos:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DB_PATH: /app/data/shop.db
+    volumes:
+      - vyapar_data:/app/data
+volumes:
+  vyapar_data:
