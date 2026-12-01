@@ -15,3 +15,9 @@ Browser speech recognition → editable transcript → deterministic intent pars
 
 ## Testing
 Run `python -m unittest test_app` (requires installed dependencies). Docker and real microphone must be verified on the target machine.
+
+## V2 interface
+Includes a persistent light/dark preference, seven-day sales chart (actual recorded sales), searchable inventory, invoice and customer tables, CSV exports for inventory and customer balances, and a listening-state animation (not measured audio amplitude). Print invoices using the browser's Save as PDF option. No new dependencies or database migration.
+
+## V3 changes
+Redesigned workspace, live sales dashboard and action centre, session-only voice history, billing estimate, invoice sharing via WhatsApp, and Hindi navigation labels (not full interface translation). Invoice sharing opens an external service only on request. No new dependencies. Demo data remains the original fictional seed; no automatic transaction generation.

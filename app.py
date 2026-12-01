@@ -32,29 +32,29 @@ def state():
     return dict(products=products,customers=customers,sales=sales,expenses=expenses,ledger=ledger,items=items,movements=movements)
 class Command(BaseModel): text:str
 class Action(BaseModel): kind:str; customer:int|None=None; items:list[dict]=[]; mode:str='cash'; amount:int|None=None; description:str=''; product:int|None=None; qty:float|None=None
-aliases={1:['rice','chawal','chaval','चावल'],2:['cooking oil','oil','tel','तेल'],3:['biscuits','biscuit','बिस्किट'],4:['sugar','chini','चीनी'],5:['tea','chai','चाय']}
+aliases={1:['rice','chawal','chaval','चावल','ಅಕ್ಕಿ'],2:['cooking oil','oil','tel','तेल','ಎಣ್ಣೆ'],3:['biscuits','biscuit','बिस्किट','ಬಿಸ್ಕತ್ತು'],4:['sugar','chini','चीनी','ಸಕ್ಕರೆ'],5:['tea','chai','चाय','ಚಹಾ']}
 def parse(text):
-    t=text.lower().translate(str.maketrans('०१२३४५६७८९','0123456789'))
+    t=text.lower().translate(str.maketrans('०१२३४५६७८९೦೧೨೩೪೫೬೭೮೯','01234567890123456789'))
     for a,b in [('do','2'),('ek','1'),('teen','3'),('das','10'),('दो','2'),('एक','1'),('तीन','3'),('दस','10')]: t=re.sub(r'(?<!\w)'+a+r'(?!\w)',b,t)
     customer=next((x['id'] for x in state()['customers'] if x['name'].lower() in t),None)
-    for name,i in [('रमेश',1),('सुरेश',2),('मीना',3)]:
+    for name,i in [('रमेश',1),('सुरेश',2),('मीना',3),('ರಮೇಶ್',1),('ಸುರೇಶ್',2),('ಮೀನಾ',3)]:
         if name in t: customer=i
-    amount_match=re.search(r'(\d+(?:\.\d+)?)\s*(?:rupees|rupaye|rupay|रुपये|रुपए|रुपया|rs\b)',t)
+    amount_match=re.search(r'(\d+(?:\.\d+)?)\s*(?:rupees|rupaye|rupay|रुपये|रुपए|रुपया|ರೂಪಾಯಿ|ರೂಪಾಯಿಗಳು|rs\b)',t)
     amount=round(float(amount_match.group(1))*100) if amount_match else None
     s=state(); found=[]
     for pid,names in aliases.items():
         for name in names:
-            m=re.search(r'(\d+(?:\.\d+)?)\s*(?:kg|kilos?|kilograms?|litres?|liters?|l\b|packets?|packs?|किलो|लीटर|पैकेट)?\s*(?:of\s+)?'+re.escape(name),t)
+            m=re.search(r'(\d+(?:\.\d+)?)\s*(?:kg|kilos?|kilograms?|litres?|liters?|l\b|packets?|packs?|किलो|लीटर|पैकेट|ಕಿಲೋ|ಲೀಟರ್|ಪ್ಯಾಕೆಟ್)?\s*(?:of\s+)?'+re.escape(name),t)
             if m: found.append({'product':pid,'qty':float(m.group(1))}); break
-    if any(w in t for w in ['stock kitna','stock left','स्टॉक कितना','कितना स्टॉक','how much stock','remaining stock']):
+    if any(w in t for w in ['stock kitna','stock left','स्टॉक कितना','कितना स्टॉक','how much stock','remaining stock','ಎಷ್ಟು ದಾಸ್ತಾನು','ದಾಸ್ತಾನು ಎಷ್ಟು']):
         p=next((p for p in s['products'] if any(n in t for n in aliases[p['id']])),None)
         return {'answer':f"{p['name']}: {p['stock']:g} {p['unit']} available." if p else 'Specify a product to check stock.'}
-    if any(w in t for w in ['wapas','वापस','repayment','repaid','paid back']): return Action(kind='repayment',customer=customer,amount=amount)
-    if any(w in t for w in ['expense','kharcha','खर्च']): return Action(kind='expense',amount=amount,description=text)
-    if any(w in t for w in ['add','restock','जोड़','बढ़ा']) and found: return Action(kind='stock',product=found[0]['product'],qty=found[0]['qty'])
-    if found: return Action(kind='sale',customer=customer,items=found,mode='credit' if any(w in t for w in ['udhaar','udhar','उधार','credit']) else 'cash',amount=amount)
-    if any(w in t for w in ['revenue','sale','बिक्री','सेल']): return {'answer':f"Today's sales: ₹{sum(x['total'] for x in s['sales'] if x['created'][:10]==now()[:10])/100:,.2f}."}
-    if any(w in t for w in ['owe','udhaar','udhar','उधार','credit']): return {'answer':f"Outstanding credit: ₹{sum(x['balance'] for x in s['customers'] if customer is None or x['id']==customer)/100:,.2f}."}
+    if any(w in t for w in ['wapas','वापस','repayment','repaid','paid back','ಮರುಪಾವತಿ','ಹಿಂತಿರುಗಿಸಿ']): return Action(kind='repayment',customer=customer,amount=amount)
+    if any(w in t for w in ['expense','kharcha','खर्च','ವೆಚ್ಚ','ಖರ್ಚು']): return Action(kind='expense',amount=amount,description=text)
+    if any(w in t for w in ['add','restock','जोड़','बढ़ा','ಸೇರಿಸಿ']) and found: return Action(kind='stock',product=found[0]['product'],qty=found[0]['qty'])
+    if found: return Action(kind='sale',customer=customer,items=found,mode='credit' if any(w in t for w in ['udhaar','udhar','उधार','credit','ಸಾಲ','ಉಧಾರ']) else 'cash',amount=amount)
+    if any(w in t for w in ['revenue','sale','बिक्री','सेल','ಮಾರಾಟ']): return {'answer':f"Today's sales: ₹{sum(x['total'] for x in s['sales'] if x['created'][:10]==now()[:10])/100:,.2f}."}
+    if any(w in t for w in ['owe','udhaar','udhar','उधार','credit','ಸಾಲ','ಉಧಾರ']): return {'answer':f"Outstanding credit: ₹{sum(x['balance'] for x in s['customers'] if customer is None or x['id']==customer)/100:,.2f}."}
     fail('Command not understood. Try a supported example or manual billing.')
 import json, math
 def validate(c,a):
